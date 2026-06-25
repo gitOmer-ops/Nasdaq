@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NASDAQ Live Logs</title>
+
+    <style>
+        body {
+            font-family: monospace;
+            background-color: black;
+            color: lime;
+            margin: 20px;
+        }
+
+        #logs {
+            display: flex;
+            height: 100vh;
+        }
+
+        .log-column {
+                   flex: 1;
+                   border: none;
+                   padding: 10px;
+                }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>NASDAQ Live Log</h1>
+
+    <div id="logs"></div>
+
+    <script>
+
+        const ws = new WebSocket("ws://127.0.0.1:8000/ws");
+
+        ws.onopen = () => {
+            console.log("WebSocket Connected");
+        };
+
+        ws.onmessage = (event) => {
+
+            console.log("Received:", event.data);
+
+            const data = JSON.parse(event.data);
+
+            const column = document.createElement("div");
+            column.className = "log-column";
+
+            column.innerHTML =
+                `<h3>${data.time}</h3>` +
+                Object.entries(data.stocks)
+                    .map(([symbol, price]) => `${symbol}: ${price}<br>`)
+                    .join("");
+
+            document.getElementById("logs").appendChild(column);
+        };
+
+        ws.onerror = (error) => {
+            console.error("WebSocket Error:", error);
+        };
+
+        ws.onclose = () => {
+            console.log("WebSocket Closed");
+        };
+
+    </script>
+
+</body>
+</html>
